@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T26 Micromouse Study Hub</title>
+<meta name="claude:search" content="Interactive bilingual (Arabic and English) study hub for a micromouse robot course project, covering kickoff rules, a flood-fill maze simulator, a chassis rotation and sensor-geometry inspector, and an electronics lab with schematic, PCB, ESP32-S3 pinout, ToF XSHUT boot stepper, motor-stall power simulator and serial monitor. Ends with an oral-exam flashcard trainer. Dark circuit-board look with cyan, emerald, amber and rose accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Cairo','system-ui','sans-serif'],mono:['"JetBrains Mono"','ui-monospace','Consolas','monospace']},colors:{carbon:'#0B0F19',panel:'#111827',cy:'#06B6D4',em:'#10B981',am:'#F59E0B',ro:'#F43F5E',vi:'#A78BFA'}}}};
+</script>
+<style>
+/* VOICE  everyday study tool for a team before a lab viva: dense, exact, friendly
+   IDEA   the team's own lab bench: a dark PCB with glowing traces, scope traces and a serial terminal
+   PICTURE each section opens on its working instrument (maze, chassis, board, scope) drawn from the real design files
+   COLOUR carbon #0B0F19 ground; cyan logic, emerald valid, amber power, rose hazard, violet motion
+   TYPE   Cairo (Arabic + Latin UI) + JetBrains Mono (pins, code, logs)
+   LAYOUT sticky top bar + milestone stepper; instrument first, explanation beside it; one column under 760px */
+:root{color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:#0B0F19;color:#E5E7EB;font-family:Cairo,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;min-width:0}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(6,182,212,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(6,182,212,.045) 1px,transparent 1px);background-size:28px 28px}
+#root{position:relative;z-index:1}
+.glass{background:rgba(17,24,39,.72);border:1px solid rgba(148,163,184,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px}
+.glass2{background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.12);border-radius:12px}
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:40px;padding:.45rem .9rem;border-radius:10px;border:1px solid rgba(148,163,184,.22);background:rgba(30,41,59,.7);color:#E2E8F0;font-weight:600;font-size:.9rem;cursor:pointer;transition:background .15s,border-color .15s,transform .05s;white-space:nowrap}
+.btn:hover{background:rgba(51,65,85,.85);border-color:rgba(6,182,212,.5)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #06B6D4;outline-offset:2px}
+.btn.on{background:rgba(6,182,212,.18);border-color:#06B6D4;color:#A5F3FC}
+.btn.em{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.6);color:#A7F3D0}
+.btn.am{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.6);color:#FDE68A}
+.btn.ro{background:rgba(244,63,94,.14);border-color:rgba(244,63,94,.6);color:#FECDD3}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:.3rem;padding:.1rem .55rem;border-radius:999px;font-size:.78rem;font-weight:600;border:1px solid rgba(148,163,184,.25);white-space:nowrap}
+.editme{display:inline-flex;align-items:center;gap:.25rem;padding:0 .45rem;border-radius:6px;border:1px dashed #F59E0B;color:#FCD34D;background:rgba(245,158,11,.08);font-family:"JetBrains Mono",monospace;font-size:.74rem;white-space:nowrap;vertical-align:middle}
+code{font-family:"JetBrains Mono",monospace;font-size:.86em;background:rgba(6,182,212,.1);color:#A5F3FC;padding:.05rem .35rem;border-radius:5px;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+pre{overflow-x:auto;direction:ltr;text-align:left}
+.scroll{overflow-x:auto}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#06B6D4,#10B981)}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#06B6D4,#10B981)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#0B0F19;border:3px solid #22D3EE;margin-top:-7px;box-shadow:0 0 10px rgba(34,211,238,.6)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#0B0F19;border:3px solid #22D3EE}
+select,input[type=number],input[type=text]{background:#0f172a;border:1px solid rgba(148,163,184,.3);color:#E5E7EB;border-radius:8px;padding:.35rem .5rem;font-size:16px;min-height:40px}
+.glow-cy{box-shadow:0 0 0 1px rgba(6,182,212,.35),0 0 24px rgba(6,182,212,.15)}
+.trace{stroke-dasharray:6 8;animation:flow 1.2s linear infinite}
+.trace.fast{animation-duration:.35s}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.fadein{animation:fadein .35s ease both}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}}
+svg text{font-family:Cairo,system-ui,sans-serif}
+svg .m{font-family:"JetBrains Mono",monospace}
+.cell-hit{cursor:pointer}
+.edge-hit{cursor:pointer;stroke:transparent}
+.edge-hit:hover{stroke:rgba(34,211,238,.35)}
+.navscroll{overflow-x:auto;scrollbar-width:none}
+.navscroll::-webkit-scrollbar{display:none}
+.term{background:#020617;border:1px solid rgba(16,185,129,.3);border-radius:12px;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.55;color:#86EFAC;direction:ltr;text-align:left}
+.flip{perspective:1200px}
+table{border-collapse:collapse}
+th,td{padding:.45rem .6rem;border-bottom:1px solid rgba(148,163,184,.12);text-align:start;vertical-align:top}
+th{font-size:.8rem;color:#94A3B8;font-weight:600}
+@media (prefers-reduced-motion:reduce){.trace,.pulse,.fadein{animation:none}}
+@media (max-width:640px){th,td{padding:.35rem .4rem;font-size:13px}}
+</style>
+</head>
+<body>
+<div id="root"><div style="padding:48px 20px;text-align:center;font-family:Cairo,sans-serif;color:#94A3B8">جارٍ تحميل منصة T26 Micromouse… · Loading the T26 study hub…</div></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script>window.react = window.React;</script>
+<script src="https://unpkg.com/lucide-react@0.263.1/dist/umd/lucide-react.min.js"></script>
+<script src="pcbdata.js"></script>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="m1.js"></script>
+<script src="m2.js"></script>
+<script src="m3.js"></script>
+<script src="viva.js"></script>
+</body>
+</html>
